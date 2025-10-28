@@ -35,7 +35,7 @@ local fake_buffer = vim.api.nvim_create_buf(false, true)
 ---@param cfg beacon.DefaultConfig
 ---@return integer window window number
 local function create_window(cfg)
-  local window = vim.api.nvim_open_win(fake_buffer, false, {
+  local opts = {
     relative = 'cursor',
     row = 0,
     col = 0,
@@ -44,7 +44,14 @@ local function create_window(cfg)
     style = 'minimal',
     focusable = false,
     noautocmd = true,
-  })
+  }
+  local ok, window = pcall(vim.api.nvim_open_win, fake_buffer, false, opts)
+  if not ok then
+    -- recreate fake buffer
+    fake_buffer = vim.api.nvim_create_buf(false, true)
+    -- retry and hope for the best
+    window = vim.api.nvim_open_win(fake_buffer, false, opts)
+  end
 
   vim.wo[window].winblend = cfg.winblend
   vim.wo[window].winhl = 'Normal:Beacon'
